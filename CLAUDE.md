@@ -10,7 +10,8 @@
 | 要知道什麼 | 去哪 |
 |---|---|
 | 需求、驗收條件（US-xx／AC-xx）、通用規則 R-01～R-07 | [docs/02-prd.md](docs/02-prd.md) |
-| 系統架構 | [docs/系統架構圖.png](docs/系統架構圖.png) |
+| 系統架構（圖） | [docs/系統架構圖.png](docs/系統架構圖.png) |
+| 架構與設計（C4、限界上下文、通用語言、ER、時序圖） | [docs/adr/ARCH-freshchef-architecture-design.md](docs/adr/ARCH-freshchef-architecture-design.md) |
 | 架構決策與理由 | [docs/adr/README.md](docs/adr/README.md) |
 | 行為情境（Gherkin，對應每條 AC） | [docs/adr/BDD-freshchef-scenarios.md](docs/adr/BDD-freshchef-scenarios.md) |
 
@@ -70,6 +71,7 @@ src/
 ├── api/         # FastAPI routers
 ├── services/    # 核心服務（設定、庫存、推薦、計畫、採買）
 ├── agents/      # 健康管家、採買管家、偏好記憶
+├── domain/      # 純規則：忌口比對、齊全判斷、效期、名稱正規化（不依賴框架／DB）
 ├── models/      # 資料模型
 ├── integrations/# VLM、LLM、食藥署、批發商
 └── core/        # 設定、DB、驗證
@@ -77,4 +79,6 @@ tests/{unit,integration,features}/
 docs/            # PRD、架構圖、adr/
 ```
 
-結構為建議；第一次建立程式碼時確認後再寫入本檔。
+結構為建議；分層與相依方向見架構文件 §1.3（domain 不依賴 integrations／DB）。第一次建立程式碼時確認後再寫入本檔。
+
+術語（會員、品種、批次、齊全、草稿…）以架構文件「通用語言」表為準；改模組、新增外部系統時同步更新架構文件。

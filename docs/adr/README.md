@@ -21,4 +21,5 @@
 
 ## 其他文件
 
+- [ARCH-freshchef-architecture-design.md](ARCH-freshchef-architecture-design.md)：架構與設計文件（C4、DDD、ER、時序圖，依 05 模板）。
 - [BDD-freshchef-scenarios.md](BDD-freshchef-scenarios.md)：PRD 每條 AC 的 Gherkin 情境（依 03 BDD 模板）。
