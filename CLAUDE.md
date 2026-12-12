@@ -1,33 +1,73 @@
-# Claude Code Godzilla
+# CLAUDE.md - FreshChef AI
 
-這個 repo **本身就是那套 harness**——快速 POC 用的 Claude Code 開發配置：完整的軟體工程能力庫，但不帶文件治理的硬邊界。在這裡工作，多半是在**改這套系統**，而不是用它開發別的產品。
+> **專案:** FreshChef AI（後端）
+> **描述:** 給在傳統市場買菜、回家下廚的人：拍照入庫無包裝食材並估算效期 → 推薦先用快到期食材的菜色 → 排一週健康菜單 → 缺料比價採買。
+> **語言:** Python（FastAPI）
+> **建立:** 2026-12-11
 
-設計原則：**Skills 厚、Runtime 薄。** 動 `skills/`、`rules/`、模板之前，先看 [.claude/CLAUDE.md](.claude/CLAUDE.md) 的**維護契約**（router 不說謊、常駐面要有證據、拒絕有紀錄）——那裡也寫了每個元件各自負責什麼。
-
-## 開始一輪工作
-
-**沒有寫死的命令序列。** 能力按任務語意載入，或由你 `/skill-name` 明確啟動。
+## 權威來源
 
 | 要知道什麼 | 去哪 |
 |---|---|
-| Rules／Skills／Agents 三層怎麼一起運作 | [.claude/WORKFLOW.md](.claude/WORKFLOW.md) |
-| 實際怎麼跑一輪：A 直接做／B 規劃一輪／C 先撥霧 | [.claude/PLAYBOOK.md](.claude/PLAYBOOK.md) |
-| 哪個 Skill 何時載入、相似入口怎麼區辨 | [.claude/skills/INDEX.md](.claude/skills/INDEX.md) |
-| 這個專案現在該寫哪幾份文件 | [VibeCoding_Workflow_Templates/INDEX.md](VibeCoding_Workflow_Templates/INDEX.md) |
+| 需求、驗收條件（US-xx／AC-xx）、通用規則 R-01～R-07 | [docs/02-prd.md](docs/02-prd.md) |
+| 系統架構 | [docs/系統架構圖.png](docs/系統架構圖.png) |
+| 架構決策與理由 | [docs/adr/README.md](docs/adr/README.md) |
 
-## 預設節奏
+來源衝突時以 PRD 最新版本為準，並指出衝突（例：架構圖仍寫「家庭」，PRD 已改「會員」）。PRD「待決」表裡的項目不得寫成已確認需求。
 
-1. **先確認分支再動 code**——在 main 上、有未提交變更、或使用者沒指定分支就要改，停下來問（`.claude/rules/git-workflow.md`）。
-2. **有適用的 Skill 先載入再行動**；同一件事不同時套多個流程型 Skill。
-3. **雛型期走 happy path**——先能動、能驗證，不前置法規、權限、邊界案的窮舉（`.claude/rules/thinking-boundary.md`）。
-4. **以證據宣告完成**——沒實際跑過的檢查不得描述為通過（`.claude/rules/golden-rules.md` #4）。
+## 技術棧
 
-先雛形 → 打掉 → 重構迭代是正常路徑，不是缺陷。衝突時，使用者直接要求的結果與 `.claude/rules/golden-rules.md` 優先。
+- 後端：Python・FastAPI（RESTful，約 60 項操作）
+- 資料庫：PostgreSQL（正式）；展示版 SQLite／LocalStorage **不等於**正式資料庫
+- 排程：APScheduler（每日批發商報價、每週健康週報）
+- AI：VLM 食材辨識（待定）、地端 LLM 千問 Qwen（待開發）
+- 外部：食藥署營養資料、五家批發商網站
+- 前端（另一 repo／團隊）：HTML/CSS/JS + Bootstrap
 
-## 帶進新專案
+## 不可違反的產品規則（實作每個功能都要守）
 
-複製 `.claude/` 與需要的 `VibeCoding_Workflow_Templates/`，再照 [`_meta/new_project_bootstrap.md`](VibeCoding_Workflow_Templates/_meta/new_project_bootstrap.md) 收集專案資訊、選文件深度、生成那個專案自己的 `CLAUDE.md`。
+- **AI 只建議，使用者確認才寫入**（R-01，ADR-003）：VLM／LLM／Agent 只產生草稿。
+- **忌口與廚具由程式比對**，不交給 LLM（R-02）。
+- **全有全無**：入庫、完成料理、存計畫任一步失敗整筆不寫（R-04）→ 用資料庫交易。
+- **AI 失敗降級**：LLM 15 秒逾時、錯誤或超過每日費用上限 → 改用資料庫食譜，顯示「目前為基本推薦」（R-03，ADR-004）。
+- **外部資料不造假**：查不到就說查不到，不回 0 或猜測值（R-05）。
+- **會員隔離**：每筆資料以 user_id 過濾；越權一律回「找不到資料」（AC-00.6，ADR-006）。
+- Agent 只呼叫服務介面，不直接碰資料庫（ADR-002）。
 
-**這一份不要整份複製過去**——它描述的是 Godzilla 本身。
+## 開發流程
 
-需要可稽核的需求追溯、owner 簽核硬閘與 Excel 追蹤簿？換 `refactor/document-driven-ecosystem` 分支。
+沒有寫死的命令序列。能力按需載入，路由見 `.claude/skills/INDEX.md`；三層（Rules／Skills／Agents）怎麼一起運作見 `.claude/WORKFLOW.md`。
+
+POC 階段的預設節奏：確認分支 → 想清楚要驗證哪條 AC → 做出最小可動的東西 → 跑起來看。
+
+## 專案規則
+
+`.claude/rules/` 中的常駐規則自動生效：
+- golden-rules：來源優先、可追溯、以證據宣告完成、最小必要變更
+- git-workflow：先開分支、多 session ref 驗證、commit→push→PR 連貫
+- thinking-boundary：速通／深思模式；雛型期走 happy path
+- language-register：文件的 L1/L2/L3 語域
+- plain-language-answers：對話語域，何時翻到決策層
+
+## 禁止事項
+
+- 不在根目錄建立原始碼檔案 → 使用 `src/`
+- 不建立重複檔案（v2、enhanced_、new_）→ 擴展現有
+- 不硬編碼可配置的值（API key、逾時、費用上限）→ 使用環境變數
+- 不靜默吞噬錯誤 → 明確處理
+
+## 專案結構（標準型，尚未建立）
+
+```
+src/
+├── api/         # FastAPI routers
+├── services/    # 核心服務（設定、庫存、推薦、計畫、採買）
+├── agents/      # 健康管家、採買管家、偏好記憶
+├── models/      # 資料模型
+├── integrations/# VLM、LLM、食藥署、批發商
+└── core/        # 設定、DB、驗證
+tests/{unit,integration}/
+docs/            # PRD、架構圖、adr/
+```
+
+結構為建議；第一次建立程式碼時確認後再寫入本檔。
