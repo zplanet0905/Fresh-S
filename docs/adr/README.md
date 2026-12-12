@@ -13,3 +13,7 @@
 | [ADR-006](ADR-006-user-id-data-isolation.md) | 會員資料以 user_id 在應用層隔離 | 提議中 | AC-00.6、失敗與取消 |
 
 狀態全標「提議中」：決策出自 PRD／架構圖，尚未經全組審核。審核後改「已接受」並填審核紀錄。
+
+## 其他文件
+
+- [BDD-freshchef-scenarios.md](BDD-freshchef-scenarios.md)：PRD 每條 AC 的 Gherkin 情境（依 03 BDD 模板）。

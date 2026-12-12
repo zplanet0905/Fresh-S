@@ -12,6 +12,7 @@
 | 需求、驗收條件（US-xx／AC-xx）、通用規則 R-01～R-07 | [docs/02-prd.md](docs/02-prd.md) |
 | 系統架構 | [docs/系統架構圖.png](docs/系統架構圖.png) |
 | 架構決策與理由 | [docs/adr/README.md](docs/adr/README.md) |
+| 行為情境（Gherkin，對應每條 AC） | [docs/adr/BDD-freshchef-scenarios.md](docs/adr/BDD-freshchef-scenarios.md) |
 
 來源衝突時以 PRD 最新版本為準，並指出衝突（例：架構圖仍寫「家庭」，PRD 已改「會員」）。PRD「待決」表裡的項目不得寫成已確認需求。
 
@@ -40,6 +41,8 @@
 
 POC 階段的預設節奏：確認分支 → 想清楚要驗證哪條 AC → 做出最小可動的東西 → 跑起來看。
 
+實作一個 US 時，先從 BDD 文件取出對應 Feature 放到 `tests/features/<name>.feature` 當驗收測試；標 `@pending` 的情境是 PRD 待決項，不得當成已確認需求實作。PRD 的 AC 改了，BDD 文件同一個 PR 一起改。
+
 ## 專案規則
 
 `.claude/rules/` 中的常駐規則自動生效：
@@ -66,7 +69,7 @@ src/
 ├── models/      # 資料模型
 ├── integrations/# VLM、LLM、食藥署、批發商
 └── core/        # 設定、DB、驗證
-tests/{unit,integration}/
+tests/{unit,integration,features}/
 docs/            # PRD、架構圖、adr/
 ```
 
